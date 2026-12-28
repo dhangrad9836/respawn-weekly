@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T01:06:58.803Z",
+  "generatedAt": "2026-12-28T18:51:21.279Z",
   "source": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
   "note": "Weekly peak concurrent players from the Steam most-played chart, with store details for each entry.",
   "entries": [
@@ -8,7 +8,7 @@
       "appid": 730,
       "name": "Counter-Strike 2",
       "type": "game",
-      "peakInGame": 1366514,
+      "peakInGame": 1344773,
       "isFree": true,
       "existingSlug": null
     },
@@ -17,16 +17,16 @@
       "appid": 578080,
       "name": "PUBG: BATTLEGROUNDS",
       "type": "game",
-      "peakInGame": 927766,
+      "peakInGame": 919950,
       "isFree": true,
-      "existingSlug": null
+      "existingSlug": "pubg-battlegrounds"
     },
     {
       "rank": 3,
       "appid": 570,
       "name": "Dota 2",
       "type": "game",
-      "peakInGame": 862540,
+      "peakInGame": 856713,
       "isFree": true,
       "existingSlug": null
     },
@@ -35,7 +35,7 @@
       "appid": 2694490,
       "name": "Path of Exile 2",
       "type": "game",
-      "peakInGame": 510832,
+      "peakInGame": 527219,
       "isFree": true,
       "existingSlug": "path-of-exile-2"
     },
@@ -44,7 +44,7 @@
       "appid": 4262460,
       "name": "ROB RUN",
       "type": "game",
-      "peakInGame": 391647,
+      "peakInGame": 403087,
       "isFree": true,
       "existingSlug": "rob-run"
     },
@@ -53,7 +53,7 @@
       "appid": 1422450,
       "name": "Deadlock",
       "type": "game",
-      "peakInGame": 187262,
+      "peakInGame": 196251,
       "isFree": false,
       "existingSlug": null
     },
@@ -62,7 +62,7 @@
       "appid": 1172470,
       "name": "Apex Legends™",
       "type": "game",
-      "peakInGame": 212182,
+      "peakInGame": 208773,
       "isFree": true,
       "existingSlug": null
     },
@@ -71,61 +71,61 @@
       "appid": 2868840,
       "name": "Slay the Spire 2",
       "type": "game",
-      "peakInGame": 131014,
+      "peakInGame": 126031,
       "isFree": false,
       "existingSlug": "slay-the-spire-2"
     },
     {
       "rank": 10,
-      "appid": 236390,
-      "name": "War Thunder",
-      "type": "game",
-      "peakInGame": 115549,
+      "appid": 5734740,
+      "name": "ALL PASSENGERS BUCKLE UP Demo",
+      "type": "demo",
+      "peakInGame": 199611,
       "isFree": true,
-      "existingSlug": null
+      "existingSlug": "all-passengers-buckle-up"
     },
     {
       "rank": 11,
-      "appid": 359550,
-      "name": "Tom Clancy's Rainbow Six Siege",
+      "appid": 236390,
+      "name": "War Thunder",
       "type": "game",
-      "peakInGame": 91183,
+      "peakInGame": 105088,
       "isFree": true,
       "existingSlug": null
     },
     {
       "rank": 12,
-      "appid": 2767030,
-      "name": "Marvel Rivals",
+      "appid": 359550,
+      "name": "Tom Clancy's Rainbow Six Siege",
       "type": "game",
-      "peakInGame": 80534,
+      "peakInGame": 100320,
       "isFree": true,
       "existingSlug": null
     },
     {
       "rank": 13,
-      "appid": 1938090,
-      "name": "Call of Duty®",
+      "appid": 2767030,
+      "name": "Marvel Rivals",
       "type": "game",
-      "peakInGame": 82127,
-      "isFree": false,
+      "peakInGame": 85929,
+      "isFree": true,
       "existingSlug": null
     },
     {
       "rank": 14,
-      "appid": 5734740,
-      "name": "ALL PASSENGERS BUCKLE UP Demo",
-      "type": "demo",
-      "peakInGame": 132010,
-      "isFree": true,
-      "existingSlug": "all-passengers-buckle-up"
+      "appid": 1938090,
+      "name": "Call of Duty®",
+      "type": "game",
+      "peakInGame": 87594,
+      "isFree": false,
+      "existingSlug": null
     },
     {
       "rank": 15,
       "appid": 413150,
       "name": "Stardew Valley",
       "type": "game",
-      "peakInGame": 116827,
+      "peakInGame": 113169,
       "isFree": false,
       "existingSlug": null
     },
@@ -134,7 +134,7 @@
       "appid": 381210,
       "name": "Dead by Daylight",
       "type": "game",
-      "peakInGame": 60657,
+      "peakInGame": 60015,
       "isFree": false,
       "existingSlug": null
     },
@@ -143,35 +143,35 @@
       "appid": 105600,
       "name": "Terraria",
       "type": "game",
-      "peakInGame": 53769,
+      "peakInGame": 52988,
       "isFree": false,
       "existingSlug": null
     },
     {
       "rank": 18,
-      "appid": 550,
-      "name": "Left 4 Dead 2",
+      "appid": 322170,
+      "name": "Geometry Dash",
       "type": "game",
-      "peakInGame": 63147,
+      "peakInGame": 54174,
       "isFree": false,
       "existingSlug": null
     },
     {
       "rank": 19,
-      "appid": 322170,
-      "name": "Geometry Dash",
+      "appid": 252490,
+      "name": "Rust",
       "type": "game",
-      "peakInGame": 55205,
+      "peakInGame": 130478,
       "isFree": false,
       "existingSlug": null
     },
     {
       "rank": 20,
-      "appid": 252490,
-      "name": "Rust",
+      "appid": 230410,
+      "name": "Warframe",
       "type": "game",
-      "peakInGame": 135745,
-      "isFree": false,
+      "peakInGame": 82394,
+      "isFree": true,
       "existingSlug": null
     }
   ]
