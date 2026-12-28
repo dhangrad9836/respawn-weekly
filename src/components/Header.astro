@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { url, weekLabel, updatedAt, formatDate } from '../lib/site';
+import { url, issue, weekLabel, updatedAt, formatDate } from '../lib/site';
 
 interface SearchItem {
   title: string;
@@ -33,7 +33,7 @@ const nav = [
 
 <div class="topbar">
   <div class="wrap topbar__inner">
-    <span class="topbar__issue"><i aria-hidden="true"></i> Issue 01 · {weekLabel}</span>
+    <span class="topbar__issue"><i aria-hidden="true"></i> Issue {String(issue).padStart(2, '0')} · {weekLabel}</span>
     <span class="topbar__mid">One new guide every Monday · 08:00 UTC</span>
     <a class="topbar__rss" href={url('/rss.xml')}>
       <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
