@@ -10,7 +10,7 @@ export async function GET(context) {
   return rss({
     title: SITE.name,
     description: SITE.description,
-    site: context.site ?? 'https://respawn-weekly.github.io',
+    site: new URL(url('/'), context.site ?? 'https://respawn-weekly.github.io').href,
     trailingSlash: true,
     customData: '<language>en-us</language>',
     items: posts.map((post) => ({
