@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-27",
-  "issue": 1,
-  "weekLabel": "Week of Dec 21, 2026",
-  "steamSnapshot": "Steam snapshot · Dec 27, 2026. Counts move hourly.",
+  "updatedAt": "2026-12-28",
+  "issue": 2,
+  "weekLabel": "Week of Dec 28, 2026",
+  "steamSnapshot": "Steam snapshot · Dec 28, 2026. Counts move hourly.",
   "games": [
     {
       "slug": "path-of-exile-2",
@@ -170,6 +170,34 @@
         "peakLabel": "85K",
         "trend": "up",
         "note": "All-time peak 84,732 on Dec 25"
+      }
+    },
+    {
+      "slug": "pubg-battlegrounds",
+      "name": "PUBG: BATTLEGROUNDS",
+      "shortName": "PUBG",
+      "kicker": "Action",
+      "genre": "Action / Adventure",
+      "developer": "PUBG Corporation",
+      "platforms": "PC",
+      "price": "Free to play",
+      "release": "Out now · Dec 21, 2017",
+      "steamAppId": 578080,
+      "steamUrl": "https://store.steampowered.com/app/578080/",
+      "accent": "#FF5C45",
+      "accent2": "#FFD23F",
+      "ink": "#1B0F12",
+      "sigil": "mask",
+      "description": "PUBG: BATTLEGROUNDS, the high-stakes winner-take-all shooter that started the Battle Royale craze, is free-to-play! Drop into diverse maps, loot unique weapons and supplies, and survive in an ever-shrinking zone where. Here is how to get started.",
+      "why": "Top 5 on Steam this week",
+      "steam": {
+        "players": 927766,
+        "playersLabel": "928K",
+        "context": "weekly peak",
+        "peak": 927766,
+        "peakLabel": "928K",
+        "trend": "up",
+        "note": "#2 most played on Steam this week"
       }
     }
   ]
