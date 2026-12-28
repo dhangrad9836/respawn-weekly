@@ -1,0 +1,555 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Cover from '../../components/Cover.astro';
+import GameSigil from '../../components/GameSigil.astro';
+import { games, getGame, url, hotGames, absoluteUrl, steamSnapshot } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return games.map((game) => ({ params: { slug: game.slug }, props: { game } }));
+}
+
+const { game } = Astro.props;
+const gameData = getGame(game.slug)!;
+
+const posts = (await getCollection('articles'))
+  .filter((entry) => !entry.data.title.startsWith('DRAFT:') && entry.data.game === game.slug)
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+
+const others = hotGames.filter((g) => g.slug !== game.slug).slice(0, 4);
+const heroPost = posts.find((p) => p.data.cover?.endsWith('.webp')) ?? posts.find((p) => p.data.cover);
+const heroCover = heroPost?.data.cover;
+const heroAlt = heroPost?.data.coverAlt ?? `${game.name} guide cover`;
+const pageUrl = absoluteUrl(`/games/${game.slug}/`, Astro.site);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: `${game.name} guides — Respawn Weekly`,
+      description: game.description,
+      url: pageUrl,
+      about: { '@type': 'VideoGame', name: game.name, gamePlatform: game.platforms, applicationCategory: 'Game' },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/', Astro.site) },
+        { '@type': 'ListItem', position: 2, name: 'Games', item: absoluteUrl('/games/', Astro.site) },
+        { '@type': 'ListItem', position: 3, name: game.name, item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout title={`${game.name} guides`} description={game.description} image={heroCover} jsonLd={jsonLd}>
+  <section class="ghub-hero noise" style={`--g-accent:${game.accent}; --g-accent2:${game.accent2}; --g-ink:${game.ink}`}>
+    <div class="wrap ghub-hero__grid">
+      <div class="ghub-hero__copy">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href={url('/')}>Home</a><span aria-hidden="true">/</span>
+          <a href={url('/games/')}>Games</a><span aria-hidden="true">/</span>
+          <span>{game.shortName}</span>
+        </nav>
+
+        <p class="eyebrow"><span class="ghub-hero__dot" aria-hidden="true"></span>{game.kicker} · Game hub</p>
+        <h1>{game.name}</h1>
+        <p class="ghub-hero__desc">{game.description}</p>
+
+        <div class="ghub-hero__actions">
+          <a class="btn btn--lime" href="#guides">Read the guides <span class="btn__arrow" aria-hidden="true">↓</span></a>
+          <a class="btn btn--ghost-light" href={game.steamUrl} target="_blank" rel="noopener noreferrer">
+            View on Steam <span class="btn__arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="ghub-hero__visual">
+        <figure class="ghub-cover">
+          <Cover src={heroCover} alt={heroAlt} game={game} loading="eager" fetchpriority="high" />
+        </figure>
+        <span class="ghub-cover__sigil" aria-hidden="true"><GameSigil sigil={game.sigil} size={38} /></span>
+      </div>
+    </div>
+
+    <div class="wrap ghub-hero__stats">
+      <div class="ghub-stat">
+        <span class="ghub-stat__label">Steam heat</span>
+        <strong>{game.steam.playersLabel}</strong>
+        <span>{game.steam.context}</span>
+      </div>
+      <div class="ghub-stat">
+        <span class="ghub-stat__label">Peak</span>
+        <strong>{game.steam.peakLabel}</strong>
+        <span>{game.steam.note}</span>
+      </div>
+      <div class="ghub-stat ghub-stat--fact">
+        <span class="ghub-stat__label">Genre</span>
+        <strong class="ghub-stat__text">{game.genre}</strong>
+        <span>{game.developer}</span>
+      </div>
+      <div class="ghub-stat ghub-stat--fact">
+        <span class="ghub-stat__label">Get in</span>
+        <strong class="ghub-stat__text">{game.price}</strong>
+        <span>{game.platforms}</span>
+      </div>
+      <div class="ghub-stat ghub-stat--fact">
+        <span class="ghub-stat__label">Status</span>
+        <strong class="ghub-stat__text">{game.release}</strong>
+        <span>{steamSnapshot}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ghub-guides" id="guides">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-head__copy">
+          <p class="eyebrow">{game.shortName} playbook</p>
+          <h2 class="section-title">{posts.length > 0 ? `${posts.length} guide${posts.length > 1 ? 's' : ''} to level up your ${game.shortName} game.` : `The first ${game.shortName} guide is on its way.`}</h2>
+          <p class="lead">New guides are added every Monday. Start with the beginner guide, then come back for the next drop.</p>
+        </div>
+        <a class="btn btn--ink section-head__link" href={url('/guides/')}>All guides <span class="btn__arrow" aria-hidden="true">→</span></a>
+      </div>
+
+      {
+        posts.length > 0 ? (
+          <div class="ghub-guides__grid">
+            {posts.map((post) => <ArticleCard article={post} />)}
+          </div>
+        ) : (
+          <div class="ghub-empty">
+            <span aria-hidden="true"><GameSigil sigil={game.sigil} size={36} /></span>
+            <h3>No guides for {game.name} yet.</h3>
+            <p>Our weekly desk is watching this one. Check back on Monday, or read the guides for the games below.</p>
+            <a class="btn btn--ink" href="#more-games">More hot games <span class="btn__arrow" aria-hidden="true">↓</span></a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section ghub-more" id="more-games">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-head__copy">
+          <p class="eyebrow">Still hungry</p>
+          <h2 class="section-title">More <span class="swipe">hot games.</span></h2>
+        </div>
+        <a class="link-arrow section-head__link" href={url('/games/')}>All game hubs <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="ghub-more__grid">
+        {
+          others.map((other) => (
+            <a class="mini-game" href={url(`/games/${other.slug}/`)} style={`--g-accent:${other.accent}; --g-ink:${other.ink}`}>
+              <span class="mini-game__sigil"><GameSigil sigil={other.sigil} size={24} /></span>
+              <span class="mini-game__copy">
+                <strong>{other.name}</strong>
+                <small>{other.steam.playersLabel} {other.steam.context}</small>
+              </span>
+              <span class="mini-game__arrow" aria-hidden="true">→</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ghub-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--g-ink);
+    color: var(--paper);
+    isolation: isolate;
+  }
+
+  .ghub-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--g-accent) 34%, transparent), transparent 38%),
+      radial-gradient(circle at 5% 95%, color-mix(in srgb, var(--g-accent2) 22%, transparent), transparent 36%);
+  }
+
+  .ghub-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    padding-block: clamp(2.6rem, 5vw, 4.6rem) clamp(2.4rem, 4vw, 3.8rem);
+  }
+
+  .ghub-hero__copy {
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(244, 240, 230, 0.5);
+  }
+
+  .breadcrumbs a:hover {
+    color: var(--g-accent);
+  }
+
+  .ghub-hero .eyebrow {
+    color: var(--g-accent);
+  }
+
+  .ghub-hero .eyebrow::before {
+    display: none;
+  }
+
+  .ghub-hero__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--g-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-accent) 25%, transparent);
+  }
+
+  .ghub-hero h1 {
+    font-size: clamp(2.9rem, 6.8vw, 6rem);
+    line-height: 0.87;
+    letter-spacing: -0.055em;
+    color: var(--white);
+    text-wrap: balance;
+  }
+
+  .ghub-hero__desc {
+    max-width: 54ch;
+    font-size: clamp(1rem, 1.5vw, 1.14rem);
+    line-height: 1.65;
+    color: rgba(244, 240, 230, 0.74);
+  }
+
+  .ghub-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+  }
+
+  .ghub-hero__visual {
+    position: relative;
+    padding: 0.6rem 0.4rem 0.8rem 0;
+  }
+
+  .ghub-cover {
+    margin: 0;
+    border: 2px solid var(--ink);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 10px 10px 0 var(--g-accent);
+    transform: rotate(1.6deg);
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+
+  .ghub-cover:hover {
+    transform: rotate(0deg) translate(-3px, -3px);
+    box-shadow: 14px 14px 0 var(--g-accent);
+  }
+
+  .ghub-cover .cover {
+    aspect-ratio: 16 / 10.2;
+  }
+
+  .ghub-cover__sigil {
+    position: absolute;
+    left: -22px;
+    bottom: -20px;
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border: 2px solid var(--ink);
+    border-radius: 24px;
+    background: var(--g-accent);
+    color: var(--ink);
+    transform: rotate(-8deg);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  .ghub-hero__stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-top: 1px solid rgba(244, 240, 230, 0.16);
+  }
+
+  .ghub-stat {
+    display: grid;
+    gap: 0.18rem;
+    padding: 1.35rem 1.3rem 1.5rem;
+    border-left: 1px solid rgba(244, 240, 230, 0.16);
+    min-width: 0;
+  }
+
+  .ghub-stat:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .ghub-stat__label {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--g-accent);
+  }
+
+  .ghub-stat strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    color: var(--white);
+  }
+
+  .ghub-stat .ghub-stat__text {
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .ghub-stat > span:last-child {
+    font-size: 0.74rem;
+    line-height: 1.45;
+    color: rgba(244, 240, 230, 0.54);
+  }
+
+  .ghub-guides {
+    background: var(--paper);
+  }
+
+  .ghub-guides__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.2rem, 2.4vw, 2rem);
+    max-width: 940px;
+  }
+
+  .ghub-empty {
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+    max-width: 620px;
+    padding: 2rem;
+    background: var(--white);
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius);
+  }
+
+  .ghub-empty > span {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: var(--lime);
+    border: 2px solid var(--ink);
+  }
+
+  .ghub-empty h3 {
+    font-size: 1.8rem;
+  }
+
+  .ghub-empty p {
+    color: var(--muted);
+  }
+
+  .ghub-more {
+    background: var(--paper-2);
+    border-top: 2px solid var(--ink);
+  }
+
+  .ghub-more__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .mini-game {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem;
+    background: var(--white);
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+    transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), background 0.22s;
+  }
+
+  .mini-game:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: 6px 6px 0 var(--ink);
+    background: var(--g-accent);
+  }
+
+  .mini-game__sigil {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex: none;
+    border: 2px solid var(--ink);
+    border-radius: 13px;
+    background: var(--g-accent);
+    color: var(--ink);
+  }
+
+  .mini-game:hover .mini-game__sigil {
+    background: var(--white);
+  }
+
+  .mini-game__copy {
+    display: grid;
+    gap: 0.12rem;
+    min-width: 0;
+  }
+
+  .mini-game__copy strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+
+  .mini-game__copy small {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mini-game__arrow {
+    margin-left: auto;
+    font-size: 1.1rem;
+    transition: transform 0.22s var(--ease);
+  }
+
+  .mini-game:hover .mini-game__arrow {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 1040px) {
+    .ghub-hero__stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ghub-stat {
+      border-top: 1px solid rgba(244, 240, 230, 0.16);
+      padding-left: 1.2rem;
+    }
+
+    .ghub-stat:nth-child(4),
+    .ghub-stat:nth-child(5) {
+      grid-column: span 1;
+    }
+
+    .ghub-stat:nth-child(4) {
+      border-left: 0;
+      padding-left: 0;
+    }
+
+    .ghub-stat:nth-child(-n + 3) {
+      border-top: 0;
+    }
+
+    .ghub-more__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 880px) {
+    .ghub-hero__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .ghub-hero__visual {
+      max-width: 640px;
+      padding-left: 0.8rem;
+    }
+
+    .ghub-cover__sigil {
+      left: -12px;
+    }
+
+    .ghub-guides__grid {
+      grid-template-columns: 1fr;
+      max-width: 640px;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .ghub-hero__stats {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .ghub-stat {
+      border-left: 1px solid rgba(244, 240, 230, 0.16);
+      border-top: 1px solid rgba(244, 240, 230, 0.16);
+      padding: 1.1rem 1rem 1.2rem;
+    }
+
+    .ghub-stat:nth-child(odd) {
+      border-left: 0;
+      padding-left: 0;
+    }
+
+    .ghub-stat:nth-child(even) {
+      padding-left: 1rem;
+    }
+
+    .ghub-stat:nth-child(-n + 2) {
+      border-top: 0;
+    }
+
+    .ghub-stat:nth-child(3) {
+      border-top: 1px solid rgba(244, 240, 230, 0.16);
+    }
+
+    .ghub-stat:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .ghub-hero__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .ghub-hero__actions .btn {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .ghub-more__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

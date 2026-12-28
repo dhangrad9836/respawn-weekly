@@ -1,0 +1,488 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { games, url } from '../../lib/site';
+
+const posts = (await getCollection('articles'))
+  .filter((entry) => !entry.data.title.startsWith('DRAFT:'))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+
+const categories = ['Guide', 'Tutorial', 'Tips', 'Deep Dive'];
+const difficulties = ['Beginner', 'Intermediate', 'Advanced'];
+const activeCategories = categories.filter((c) => posts.some((p) => p.data.category === c));
+const activeDifficulties = difficulties.filter((d) => posts.some((p) => p.data.difficulty === d));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'All guides — Respawn Weekly',
+  description: 'Every tip, trick and tutorial on Respawn Weekly, filterable by game, category and difficulty.',
+  url: new URL(url('/guides/'), Astro.site ?? 'https://respawn-weekly.github.io').href,
+};
+---
+
+<BaseLayout
+  title="All guides"
+  description="Every tip, trick and tutorial on Respawn Weekly. Filter by game, category or difficulty and find your next win."
+  jsonLd={jsonLd}
+>
+  <section class="archive-hero noise">
+    <div class="wrap archive-hero__inner">
+      <div class="archive-hero__copy">
+        <p class="eyebrow">The archive</p>
+        <h1>Every guide.<br /><span>Zero filler.</span></h1>
+        <p>
+          {posts.length} guides across {games.length} of the hottest games on Steam. Filter by game,
+          type or difficulty, or search for the exact problem you are trying to solve.
+        </p>
+      </div>
+      <div class="archive-hero__stamp" aria-hidden="true">
+        <strong>{posts.length}</strong>
+        <span>guides live</span>
+        <small>updated weekly</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="section archive">
+    <div class="wrap">
+      <div class="filters" role="search" aria-label="Filter guides">
+        <div class="filters__search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.6-3.6" />
+          </svg>
+          <input type="search" id="guide-search" placeholder="Search guides, tags or games…" aria-label="Search guides" autocomplete="off" />
+          <button type="button" class="filters__clear" id="guide-clear" hidden>Clear</button>
+        </div>
+
+        <div class="filters__row">
+          <div class="filter-group" role="group" aria-label="Filter by game">
+            <span class="filter-group__label">Game</span>
+            <div class="filter-group__chips">
+              <button class="filter-chip is-active" type="button" data-filter-group="game" data-filter-value="all" aria-pressed="true">All</button>
+              {
+                games.map((game) => (
+                  <button class="filter-chip" type="button" data-filter-group="game" data-filter-value={game.slug} aria-pressed="false">
+                    {game.shortName}
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Filter by category">
+            <span class="filter-group__label">Type</span>
+            <div class="filter-group__chips">
+              <button class="filter-chip is-active" type="button" data-filter-group="category" data-filter-value="all" aria-pressed="true">All</button>
+              {activeCategories.map((category) => <button class="filter-chip" type="button" data-filter-group="category" data-filter-value={category} aria-pressed="false">{category}</button>)}
+            </div>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Filter by difficulty">
+            <span class="filter-group__label">Level</span>
+            <div class="filter-group__chips">
+              <button class="filter-chip is-active" type="button" data-filter-group="difficulty" data-filter-value="all" aria-pressed="true">All</button>
+              {activeDifficulties.map((difficulty) => <button class="filter-chip" type="button" data-filter-group="difficulty" data-filter-value={difficulty} aria-pressed="false">{difficulty}</button>)}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="archive__bar">
+        <p id="guide-count" aria-live="polite">Showing all {posts.length} guides</p>
+        <span class="archive__hint">Newest first</span>
+      </div>
+
+      <div class="archive__grid" id="guide-grid">
+        {posts.map((post) => <ArticleCard article={post} />)}
+      </div>
+
+      <div class="archive__empty" id="guide-empty" hidden>
+        <span aria-hidden="true">✦</span>
+        <h2>No guides match that.</h2>
+        <p>Try a different game or clear the filters. New guides land every Monday.</p>
+        <button class="btn btn--ink" type="button" id="guide-reset">Reset filters</button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const grid = document.getElementById('guide-grid');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#guide-grid .acard'));
+  const searchInput = document.getElementById('guide-search') as HTMLInputElement | null;
+  const clearBtn = document.getElementById('guide-clear');
+  const resetBtn = document.getElementById('guide-reset');
+  const countEl = document.getElementById('guide-count');
+  const emptyEl = document.getElementById('guide-empty');
+  const chipButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-chip'));
+
+  const state: Record<string, string> = { game: 'all', category: 'all', difficulty: 'all' };
+
+  function applyFilters() {
+    const query = (searchInput?.value ?? '').trim().toLowerCase();
+    let shown = 0;
+
+    cards.forEach((card) => {
+      const matchesGame = state.game === 'all' || card.dataset.game === state.game;
+      const matchesCategory = state.category === 'all' || card.dataset.category === state.category;
+      const matchesDifficulty = state.difficulty === 'all' || card.dataset.difficulty === state.difficulty;
+      const matchesQuery = !query || (card.dataset.search ?? '').includes(query);
+      const visible = matchesGame && matchesCategory && matchesDifficulty && matchesQuery;
+      card.hidden = !visible;
+      if (visible) shown += 1;
+    });
+
+    if (countEl) {
+      countEl.textContent = shown === cards.length ? `Showing all ${cards.length} guides` : `Showing ${shown} of ${cards.length} guides`;
+    }
+    if (emptyEl) emptyEl.hidden = shown !== 0;
+    if (grid) grid.hidden = shown === 0;
+    if (clearBtn) clearBtn.hidden = query.length === 0;
+
+    chipButtons.forEach((btn) => {
+      const group = btn.dataset.filterGroup ?? '';
+      const active = state[group] === btn.dataset.filterValue;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  chipButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const group = btn.dataset.filterGroup ?? '';
+      state[group] = btn.dataset.filterValue ?? 'all';
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener('input', applyFilters);
+  clearBtn?.addEventListener('click', () => {
+    if (searchInput) {
+      searchInput.value = '';
+      searchInput.focus();
+    }
+    applyFilters();
+  });
+
+  function resetAll() {
+    state.game = 'all';
+    state.category = 'all';
+    state.difficulty = 'all';
+    if (searchInput) searchInput.value = '';
+    applyFilters();
+    const url = new URL(window.location.href);
+    url.searchParams.delete('game');
+    window.history.replaceState({}, '', url);
+  }
+
+  resetBtn?.addEventListener('click', resetAll);
+
+  // Deep link: /guides/?game=rob-run
+  const params = new URLSearchParams(window.location.search);
+  const gameParam = params.get('game');
+  if (gameParam && chipButtons.some((b) => b.dataset.filterGroup === 'game' && b.dataset.filterValue === gameParam)) {
+    state.game = gameParam;
+  }
+  applyFilters();
+</script>
+
+<style>
+  .archive-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--paper);
+    padding-block: clamp(3.2rem, 6vw, 5.5rem);
+    isolation: isolate;
+  }
+
+  .archive-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(circle at 86% 25%, rgba(215, 255, 63, 0.22), transparent 30%),
+      radial-gradient(circle at 10% 100%, rgba(255, 92, 69, 0.16), transparent 35%);
+  }
+
+  .archive-hero__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2.5rem;
+  }
+
+  .archive-hero__copy {
+    display: grid;
+    gap: 1.2rem;
+    max-width: 760px;
+  }
+
+  .archive-hero h1 {
+    font-size: clamp(3rem, 7vw, 5.8rem);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+
+  .archive-hero h1 span {
+    color: var(--lime);
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  .archive-hero__copy > p:last-child {
+    max-width: 56ch;
+    color: rgba(244, 240, 230, 0.7);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  .archive-hero__stamp {
+    flex: none;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    width: 168px;
+    height: 168px;
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--ink);
+    border: 2px dashed var(--ink);
+    transform: rotate(7deg);
+    box-shadow: 7px 7px 0 rgba(255, 92, 69, 0.9);
+    text-align: center;
+    line-height: 1;
+  }
+
+  .archive-hero__stamp strong {
+    font-family: var(--font-display);
+    font-size: 4rem;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+  }
+
+  .archive-hero__stamp span {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .archive-hero__stamp small {
+    margin-top: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+
+  .archive {
+    padding-top: clamp(2rem, 4vw, 3.2rem);
+  }
+
+  .filters {
+    display: grid;
+    gap: 1.1rem;
+    padding: 1.2rem;
+    background: var(--white);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: 7px 7px 0 var(--ink);
+  }
+
+  .filters__search {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0.85rem;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+  }
+
+  .filters__search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    font-size: 1rem;
+    font-weight: 550;
+    padding-block: 0.35rem;
+  }
+
+  .filters__search input::placeholder {
+    color: rgba(11, 13, 16, 0.42);
+  }
+
+  .filters__clear {
+    flex: none;
+    padding: 0.4rem 0.7rem;
+    background: var(--ink);
+    color: var(--white);
+    border: 0;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .filters__row {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+  }
+
+  .filter-group__label {
+    flex: 0 0 56px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .filter-group__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .filter-chip {
+    padding: 0.46rem 0.78rem;
+    background: transparent;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 650;
+    line-height: 1;
+    color: #333941;
+    transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.18s;
+  }
+
+  .filter-chip:hover {
+    border-color: var(--ink);
+    transform: translateY(-1px);
+  }
+
+  .filter-chip.is-active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--lime);
+  }
+
+  .archive__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block: 1.8rem 1.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .archive__hint {
+    color: rgba(11, 13, 16, 0.45);
+  }
+
+  .archive__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.2rem, 2.2vw, 1.9rem);
+  }
+
+  .archive__grid[hidden] {
+    display: none;
+  }
+
+  .archive__empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.8rem;
+    padding: 4rem 1rem;
+    text-align: center;
+    background: var(--white);
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius);
+  }
+
+  .archive__empty[hidden] {
+    display: none;
+  }
+
+  .archive__empty > span {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--lime);
+    border: 2px solid var(--ink);
+    font-size: 1.2rem;
+  }
+
+  .archive__empty h2 {
+    font-size: 2rem;
+  }
+
+  .archive__empty p {
+    color: var(--muted);
+    max-width: 40ch;
+  }
+
+  @media (max-width: 1060px) {
+    .archive__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 760px) {
+    .archive-hero__stamp {
+      display: none;
+    }
+
+    .filter-group {
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .filter-group__label {
+      flex: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .archive__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .filters {
+      padding: 0.9rem;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .archive__bar {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+  }
+</style>

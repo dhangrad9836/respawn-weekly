@@ -1,0 +1,52 @@
+---
+import { url, type Game } from '../lib/site';
+import GameSigil from './GameSigil.astro';
+
+interface Props {
+  src?: string;
+  alt?: string;
+  game: Game | { accent: string; accent2: string; ink: string; shortName: string; name: string; sigil: string };
+  loading?: 'lazy' | 'eager';
+  class?: string;
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+
+const { src, alt = '', game, loading = 'lazy', class: className = '', fetchpriority = 'auto' } = Astro.props;
+---
+
+<div class:list={['cover', !src && 'cover--fallback', className]}>
+  {
+    src ? (
+      <img
+        src={url(src)}
+        alt={alt}
+        width="1200"
+        height="675"
+        loading={loading}
+        decoding="async"
+        fetchpriority={fetchpriority}
+      />
+    ) : (
+      <svg viewBox="0 0 1200 675" role="img" aria-label={alt || `${game.name} illustration`} preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id={`p-${game.sigil}`} width="34" height="34" patternUnits="userSpaceOnUse">
+            <circle cx="5" cy="5" r="3" fill={game.accent} opacity="0.22" />
+          </pattern>
+          <linearGradient id={`g-${game.sigil}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color={game.accent} />
+            <stop offset="1" stop-color={game.accent2} />
+          </linearGradient>
+        </defs>
+        <rect width="1200" height="675" fill={game.ink} />
+        <rect width="1200" height="675" fill={`url(#p-${game.sigil})`} />
+        <circle cx="1010" cy="130" r="330" fill={`url(#g-${game.sigil})`} />
+        <circle cx="1010" cy="130" r="330" fill="none" stroke={game.ink} stroke-width="18" stroke-dasharray="34 26" />
+        <g transform="translate(90 170)" color={game.accent}>
+          <GameSigil sigil={game.sigil} size={220} />
+        </g>
+        <text x="86" y="590" font-family="'Arial Black', Impact, sans-serif" font-size="110" letter-spacing="-4" fill={game.accent}>{game.shortName.toUpperCase()}</text>
+        <text x="92" y="632" font-family="'Courier New', monospace" font-weight="700" font-size="28" letter-spacing="4" fill="#FFFDF8">RESPAWN WEEKLY</text>
+      </svg>
+    )
+  }
+</div>

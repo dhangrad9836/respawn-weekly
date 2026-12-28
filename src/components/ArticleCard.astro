@@ -1,0 +1,43 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getGame, url } from '../lib/site';
+import Cover from './Cover.astro';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+  compact?: boolean;
+}
+
+const { article, compact = false } = Astro.props;
+const { data } = article;
+const game = getGame(data.game);
+const href = url(`/guides/${article.id}/`);
+const coverAlt = data.coverAlt || data.title;
+const accent = game?.accent ?? '#D7FF3F';
+---
+
+<article
+  class:list={['acard', compact && 'acard--compact']}
+  style={`--accent:${accent}`}
+  data-game={data.game}
+  data-category={data.category}
+  data-difficulty={data.difficulty}
+  data-search={`${data.title} ${data.excerpt} ${data.tags.join(' ')} ${game?.name ?? ''}`.toLowerCase()}
+>
+  <a class="acard__cover" href={href} tabindex="-1" aria-hidden="true">
+    <Cover src={data.cover} alt={coverAlt} game={game ?? { accent, accent2: '#FFC44D', ink: '#0B0D10', shortName: 'Game', name: 'Game', sigil: 'cards' }} />
+    <span class="acard__cat">{data.category}</span>
+  </a>
+  <div class="acard__body">
+    <div class="acard__meta">
+      <span class="game-tag"><span class="game-tag__dot"></span>{game?.shortName ?? data.game}</span>
+      <span>{data.readTime} min read</span>
+    </div>
+    <h3 class="acard__title"><a href={href}>{data.title}</a></h3>
+    <p class="acard__excerpt">{data.excerpt}</p>
+    <div class="acard__foot">
+      <span>{data.difficulty} · {data.publishedAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}</span>
+      <span class="acard__arrow" aria-hidden="true">↗</span>
+    </div>
+  </div>
+</article>

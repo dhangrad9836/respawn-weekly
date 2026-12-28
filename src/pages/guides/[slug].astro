@@ -1,0 +1,955 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Cover from '../../components/Cover.astro';
+import GameSigil from '../../components/GameSigil.astro';
+import { SITE, getGame, url, formatDate, toIsoDate, absoluteUrl } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('articles');
+  return posts
+    .filter((entry) => !entry.data.title.startsWith('DRAFT:'))
+    .map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const { data } = entry;
+const game = getGame(data.game);
+if (!game) throw new Error(`Unknown game "${data.game}" in ${entry.id}`);
+
+const allPosts = (await getCollection('articles'))
+  .filter((p) => !p.data.title.startsWith('DRAFT:'))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+
+const sameGame = allPosts.filter((p) => p.id !== entry.id && p.data.game === data.game);
+const others = allPosts.filter((p) => p.id !== entry.id && p.data.game !== data.game);
+const related = [...sameGame, ...others].slice(0, 3);
+const relatedIds = new Set(related.map((p) => p.id));
+const moreFromGame = sameGame.filter((p) => !relatedIds.has(p.id))[0];
+
+const toc = headings.filter((h) => h.depth === 2);
+const published = data.publishedAt;
+const updated = data.updatedAt ?? data.publishedAt;
+const href = url(`/guides/${entry.id}/`);
+const coverAlt = data.coverAlt || data.title;
+const canonical = absoluteUrl(`/guides/${entry.id}/`, Astro.site);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: data.title,
+      description: data.excerpt,
+      image: [absoluteUrl(data.cover ?? '/images/covers/poe2-beginner.webp', Astro.site)],
+      datePublished: toIsoDate(published),
+      dateModified: toIsoDate(updated),
+      inLanguage: 'en',
+      articleSection: data.category,
+      keywords: [game.name, ...data.tags].join(', '),
+      author: { '@type': 'Organization', name: data.author },
+      publisher: {
+        '@type': 'Organization',
+        name: SITE.name,
+        url: new URL(url('/'), Astro.site ?? 'https://respawn-weekly.github.io').href,
+      },
+      mainEntityOfPage: canonical,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/', Astro.site) },
+        { '@type': 'ListItem', position: 2, name: 'Guides', item: absoluteUrl('/guides/', Astro.site) },
+        { '@type': 'ListItem', position: 3, name: data.title, item: canonical },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.excerpt}
+  image={data.cover ?? '/images/covers/poe2-beginner.webp'}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <article class="article" style={`--g-accent:${game.accent}; --g-accent2:${game.accent2}; --g-ink:${game.ink}`}>
+    <header class="article-hero noise">
+      <div class="wrap article-hero__inner">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href={url('/')}>Home</a>
+          <span aria-hidden="true">/</span>
+          <a href={url('/guides/')}>Guides</a>
+          <span aria-hidden="true">/</span>
+          <a href={url(`/games/${game.slug}/`)}>{game.shortName}</a>
+        </nav>
+
+        <div class="article-hero__chips">
+          <span class="chip article-chip article-chip--game"><span class="game-tag__dot"></span>{game.name}</span>
+          <span class="chip article-chip">{data.category}</span>
+          <span class="chip article-chip">{data.difficulty}</span>
+        </div>
+
+        <h1>{data.title}</h1>
+        <p class="article-hero__excerpt">{data.excerpt}</p>
+
+        <div class="article-hero__meta">
+          <span class="article-hero__author">
+            <span class="article-hero__avatar" aria-hidden="true">RW</span>
+            <span>
+              <strong>{data.author}</strong>
+              <small>Game guides desk</small>
+            </span>
+          </span>
+          <span class="article-hero__meta-item">
+            <small>Published</small>
+            <strong><time datetime={toIsoDate(published)}>{formatDate(published)}</time></strong>
+          </span>
+          <span class="article-hero__meta-item">
+            <small>Updated</small>
+            <strong><time datetime={toIsoDate(updated)}>{formatDate(updated)}</time></strong>
+          </span>
+          <span class="article-hero__meta-item">
+            <small>Read time</small>
+            <strong>{data.readTime} minutes</strong>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap article-cover-wrap">
+      <figure class="article-cover">
+        <Cover
+          src={data.cover}
+          alt={coverAlt}
+          game={game}
+          loading="eager"
+          fetchpriority="high"
+        />
+        <figcaption>
+          <span>{game.name}</span>
+          <span>Original illustration · Respawn Weekly</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="wrap article-layout">
+      <aside class="article-aside" aria-label="Guide navigation">
+        <div class="aside-card aside-toc">
+          <p class="aside-card__label">In this guide</p>
+          <nav aria-label="Table of contents">
+            <ol>
+              {
+                toc.map((heading, index) => (
+                  <li>
+                    <a href={`#${heading.slug}`} data-toc-link={heading.slug}>
+                      <span>{String(index + 1).padStart(2, '0')}</span>
+                      {heading.text}
+                    </a>
+                  </li>
+                ))
+              }
+            </ol>
+          </nav>
+        </div>
+
+        <div class="aside-card aside-game">
+          <div class="aside-game__top">
+            <span class="aside-game__sigil"><GameSigil sigil={game.sigil} size={24} /></span>
+            <div>
+              <p class="aside-card__label">Game hub</p>
+              <strong>{game.name}</strong>
+            </div>
+          </div>
+          <p>{game.why}.</p>
+          <a class="btn btn--ink btn--small" href={url(`/games/${game.slug}/`)}>More {game.shortName} guides <span class="btn__arrow" aria-hidden="true">→</span></a>
+        </div>
+
+        <button class="aside-card aside-share" type="button" id="copy-link" data-url={canonical}>
+          <span class="aside-share__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
+          </span>
+          <span class="aside-share__text">
+            <strong id="copy-link-label">Copy link</strong>
+            <small>Share this guide</small>
+          </span>
+        </button>
+      </aside>
+
+      <div class="article-main">
+        <section class="cheat-sheet" aria-labelledby="cheat-title">
+          <div class="cheat-sheet__head">
+            <span class="cheat-sheet__num" aria-hidden="true">✓</span>
+            <div>
+              <p class="eyebrow eyebrow--dark">The 30-second cheat sheet</p>
+              <h2 id="cheat-title">Quick tips before you dive in</h2>
+            </div>
+          </div>
+          <ul>
+            {data.quickTips.map((tip) => <li>{tip}</li>)}
+          </ul>
+        </section>
+
+        <div class="prose" id="article-content">
+          <Content />
+        </div>
+
+        <footer class="article-footer">
+          <div class="article-tags">
+            <span class="article-tags__label">Tagged</span>
+            {data.tags.map((tag) => <span class="chip">{tag}</span>)}
+          </div>
+          <div class="article-updated">
+            <span>Last checked against the live game on {formatDate(updated)}.</span>
+            <a class="link-arrow" href={url('/about/#standards')}>How we write guides <span aria-hidden="true">→</span></a>
+          </div>
+        </footer>
+
+        {
+          moreFromGame && (
+            <a class="next-game-card" href={url(`/games/${game.slug}/`)}>
+              <span class="next-game-card__sigil"><GameSigil sigil={game.sigil} size={32} /></span>
+              <span class="next-game-card__copy">
+                <small>Keep going</small>
+                <strong>More {game.name} guides</strong>
+                <span>{game.genre} · {game.price}</span>
+              </span>
+              <span class="next-game-card__go" aria-hidden="true">Open hub →</span>
+            </a>
+          )
+        }
+      </div>
+    </div>
+
+    <section class="section related" aria-labelledby="related-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-head__copy">
+            <p class="eyebrow">Your next move</p>
+            <h2 class="section-title" id="related-title">Read this <span class="swipe">next.</span></h2>
+          </div>
+          <a class="btn btn--ink section-head__link" href={url('/guides/')}>All guides <span class="btn__arrow" aria-hidden="true">→</span></a>
+        </div>
+        <div class="related__grid">
+          {related.map((post) => <ArticleCard article={post} />)}
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  // Copy link button
+  const copyBtn = document.getElementById('copy-link');
+  const copyLabel = document.getElementById('copy-link-label');
+  copyBtn?.addEventListener('click', async () => {
+    const link = copyBtn.getAttribute('data-url') ?? window.location.href;
+    try {
+      await navigator.clipboard.writeText(link);
+      if (copyLabel) copyLabel.textContent = 'Link copied!';
+    } catch {
+      if (copyLabel) copyLabel.textContent = 'Copy failed';
+    }
+    copyBtn.classList.add('is-copied');
+    window.setTimeout(() => {
+      if (copyLabel) copyLabel.textContent = 'Copy link';
+      copyBtn.classList.remove('is-copied');
+    }, 2200);
+  });
+
+  // Highlight the TOC entry for the section currently in view
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  const sections = tocLinks
+    .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
+    .filter((section): section is HTMLElement => Boolean(section));
+
+  if (sections.length > 0 && 'IntersectionObserver' in window) {
+    const visible = new Map<string, boolean>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => visible.set(entry.target.id, entry.isIntersecting));
+        const current = sections.find((section) => visible.get(section.id));
+        if (!current) return;
+        tocLinks.forEach((link) => link.classList.toggle('is-current', link.dataset.tocLink === current.id));
+      },
+      { rootMargin: '-18% 0px -68% 0px', threshold: 0 },
+    );
+    sections.forEach((section) => observer.observe(section));
+  }
+</script>
+
+<style>
+  /* ---------------- hero ---------------- */
+
+  .article-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--paper);
+    padding-block: clamp(2rem, 4vw, 3.2rem) clamp(7rem, 12vw, 9.5rem);
+    isolation: isolate;
+  }
+
+  .article-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(circle at 88% 8%, color-mix(in srgb, var(--g-accent) 26%, transparent), transparent 34%),
+      radial-gradient(circle at 4% 90%, rgba(255, 92, 69, 0.16), transparent 30%);
+  }
+
+  .article-hero__inner {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 1120px;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(244, 240, 230, 0.5);
+  }
+
+  .breadcrumbs a {
+    transition: color 0.2s;
+  }
+
+  .breadcrumbs a:hover {
+    color: var(--lime);
+  }
+
+  .article-hero__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.4rem;
+  }
+
+  .article-chip {
+    border-color: rgba(244, 240, 230, 0.28);
+    color: rgba(244, 240, 230, 0.86);
+    background: rgba(255, 253, 248, 0.05);
+  }
+
+  .article-chip--game {
+    background: var(--g-accent);
+    color: var(--ink);
+    border-color: var(--g-accent);
+  }
+
+  .article-chip--game .game-tag__dot {
+    background: var(--ink);
+    box-shadow: none;
+  }
+
+  .article-hero h1 {
+    max-width: 1030px;
+    font-size: clamp(2.35rem, 5.4vw, 4.65rem);
+    line-height: 0.95;
+    letter-spacing: -0.048em;
+    color: var(--white);
+  }
+
+  .article-hero__excerpt {
+    max-width: 760px;
+    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+    line-height: 1.55;
+    color: rgba(244, 240, 230, 0.74);
+  }
+
+  .article-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.3rem 2rem;
+    margin-top: 0.8rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--line-dark);
+  }
+
+  .article-hero__author {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .article-hero__avatar {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    flex: none;
+  }
+
+  .article-hero__author > span:last-child,
+  .article-hero__meta-item {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .article-hero__meta small {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(244, 240, 230, 0.46);
+  }
+
+  .article-hero__meta strong {
+    font-size: 0.88rem;
+    font-weight: 650;
+    color: rgba(255, 253, 248, 0.92);
+  }
+
+  .article-hero__meta-item {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--line-dark);
+  }
+
+  /* ---------------- cover ---------------- */
+
+  .article-cover-wrap {
+    position: relative;
+    z-index: 3;
+    margin-top: clamp(-8rem, -8vw, -5.5rem);
+  }
+
+  .article-cover {
+    margin: 0;
+    border: 2px solid var(--ink);
+    border-radius: clamp(16px, 2.4vw, 28px);
+    overflow: hidden;
+    background: var(--white);
+    box-shadow: 10px 10px 0 var(--lime);
+  }
+
+  .article-cover .cover {
+    aspect-ratio: 16 / 8.4;
+  }
+
+  .article-cover figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.75rem 1.2rem;
+    background: var(--white);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .article-cover figcaption span:first-child {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* ---------------- layout ---------------- */
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 780px);
+    justify-content: space-between;
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    padding-block: clamp(2.6rem, 5vw, 4rem) clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .article-aside {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    display: grid;
+    gap: 1rem;
+  }
+
+  .aside-card {
+    padding: 1.15rem;
+    background: var(--white);
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+  }
+
+  .aside-card__label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .aside-toc nav {
+    margin-top: 0.8rem;
+  }
+
+  .aside-toc ol {
+    list-style: none;
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .aside-toc a {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 0.35rem;
+    padding: 0.42rem 0.45rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: #3a4048;
+    transition: background 0.18s, color 0.18s;
+  }
+
+  .aside-toc a span {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding-top: 0.15rem;
+  }
+
+  .aside-toc a:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .aside-toc a.is-current {
+    background: var(--lime);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .aside-toc a.is-current span {
+    color: var(--ink);
+  }
+
+  .aside-game {
+    display: grid;
+    gap: 0.65rem;
+    background: var(--paper-2);
+  }
+
+  .aside-game__top {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .aside-game__sigil {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--g-accent);
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    flex: none;
+  }
+
+  .aside-game__top strong {
+    display: block;
+    margin-top: 0.12rem;
+    font-family: var(--font-display);
+    font-size: 1.04rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+
+  .aside-game > p {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .aside-game .btn {
+    width: 100%;
+    margin-top: 0.15rem;
+  }
+
+  .btn--small {
+    padding: 0.7rem 0.9rem;
+    font-size: 0.8rem;
+  }
+
+  .aside-share {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    text-align: left;
+    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s;
+  }
+
+  .aside-share:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 4px 4px 0 var(--ink);
+    background: var(--lime);
+  }
+
+  .aside-share.is-copied {
+    background: var(--lime);
+  }
+
+  .aside-share__icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--lime);
+    flex: none;
+  }
+
+  .aside-share__text {
+    display: grid;
+    gap: 0.08rem;
+  }
+
+  .aside-share__text strong {
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .aside-share__text small {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ---------------- main column ---------------- */
+
+  .article-main {
+    min-width: 0;
+  }
+
+  .cheat-sheet {
+    position: relative;
+    padding: 1.5rem 1.6rem 1.55rem;
+    margin-bottom: 2.2rem;
+    background: var(--lime);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: 7px 7px 0 var(--ink);
+  }
+
+  .cheat-sheet__head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1.5px dashed rgba(11, 13, 16, 0.35);
+  }
+
+  .cheat-sheet__num {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--lime);
+    font-size: 1.1rem;
+    font-weight: 800;
+    flex: none;
+  }
+
+  .cheat-sheet h2 {
+    margin-top: 0.2rem;
+    font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .cheat-sheet .eyebrow {
+    color: rgba(11, 13, 16, 0.72);
+  }
+
+  .cheat-sheet .eyebrow::before {
+    background: var(--ink);
+    box-shadow: none;
+  }
+
+  .cheat-sheet ul {
+    list-style: none;
+    display: grid;
+    gap: 0.62rem;
+  }
+
+  .cheat-sheet li {
+    position: relative;
+    padding-left: 1.55rem;
+    font-size: 0.96rem;
+    line-height: 1.5;
+    font-weight: 550;
+    color: var(--ink);
+  }
+
+  .cheat-sheet li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.34rem;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--ink);
+    clip-path: polygon(14% 46%, 0 62%, 42% 100%, 100% 26%, 84% 12%, 40% 68%);
+  }
+
+  .article-footer {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2.8rem;
+    padding-top: 1.6rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .article-tags__label {
+    margin-right: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .article-tags .chip {
+    border-color: var(--line-strong);
+    color: #343a42;
+    background: var(--white);
+  }
+
+  .article-updated {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem 1.5rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .article-updated .link-arrow {
+    font-size: 0.82rem;
+    color: var(--ink);
+  }
+
+  .next-game-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.6rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--ink);
+    color: var(--white);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+
+  .next-game-card:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: 7px 7px 0 var(--g-accent);
+  }
+
+  .next-game-card__sigil {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: var(--g-accent);
+    color: var(--ink);
+    flex: none;
+  }
+
+  .next-game-card__copy {
+    display: grid;
+    gap: 0.12rem;
+    min-width: 0;
+  }
+
+  .next-game-card__copy small {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--g-accent);
+  }
+
+  .next-game-card__copy strong {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+
+  .next-game-card__copy span {
+    font-size: 0.8rem;
+    color: rgba(244, 240, 230, 0.58);
+  }
+
+  .next-game-card__go {
+    margin-left: auto;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: var(--g-accent);
+    white-space: nowrap;
+  }
+
+  /* ---------------- related ---------------- */
+
+  .related {
+    background: var(--paper-2);
+    border-top: 2px solid var(--ink);
+    margin-top: clamp(2rem, 5vw, 4rem);
+  }
+
+  .related__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.2rem, 2.2vw, 1.9rem);
+  }
+
+  /* ---------------- responsive ---------------- */
+
+  @media (max-width: 1000px) {
+    .article-layout {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .article-aside {
+      position: static;
+      order: 2;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .aside-toc {
+      grid-column: 1 / -1;
+    }
+
+    .aside-toc ol {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 1rem;
+    }
+
+    .aside-share {
+      align-self: stretch;
+    }
+
+    .article-main {
+      order: 1;
+    }
+
+    .related__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .related__grid > :last-child:nth-child(odd) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .article-hero {
+      padding-bottom: 6rem;
+    }
+
+    .article-cover-wrap {
+      margin-top: -4.2rem;
+    }
+
+    .article-cover {
+      box-shadow: 6px 6px 0 var(--lime);
+    }
+
+    .article-cover .cover {
+      aspect-ratio: 16 / 10;
+    }
+
+    .article-hero__meta {
+      gap: 1rem 1.5rem;
+    }
+
+    .article-hero__meta-item {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .article-aside {
+      grid-template-columns: 1fr;
+    }
+
+    .aside-toc ol {
+      grid-template-columns: 1fr;
+    }
+
+    .cheat-sheet {
+      padding: 1.25rem 1.2rem;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .next-game-card {
+      flex-wrap: wrap;
+    }
+
+    .next-game-card__go {
+      margin-left: 0;
+      width: 100%;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--line-dark);
+    }
+
+    .related__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .related__grid > :last-child:nth-child(odd) {
+      display: flex;
+    }
+  }
+</style>

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Masked robber running through a neon city at night">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12081A"/>
+      <stop offset="0.62" stop-color="#3B1034"/>
+      <stop offset="1" stop-color="#7A1F3D"/>
+    </linearGradient>
+    <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD23F"/>
+      <stop offset="1" stop-color="#FF5C45"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.6" fill="#FFF3E0" opacity="0.13"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#night)"/>
+
+  <!-- Neon sun -->
+  <circle cx="1250" cy="330" r="250" fill="url(#sunset)"/>
+  <g fill="#3B1034">
+    <rect x="980" y="330" width="560" height="16"/>
+    <rect x="980" y="374" width="560" height="24"/>
+    <rect x="980" y="430" width="560" height="32"/>
+    <rect x="980" y="494" width="560" height="40"/>
+  </g>
+
+  <!-- Skyline -->
+  <g fill="#1B0E24">
+    <rect x="0" y="440" width="150" height="460"/>
+    <rect x="130" y="360" width="120" height="540"/>
+    <rect x="235" y="500" width="120" height="400"/>
+    <rect x="340" y="380" width="160" height="520"/>
+    <rect x="480" y="540" width="150" height="360"/>
+    <rect x="870" y="470" width="150" height="430"/>
+    <rect x="1000" y="390" width="130" height="510"/>
+    <rect x="1110" y="520" width="180" height="380"/>
+    <rect x="1270" y="420" width="150" height="480"/>
+    <rect x="1400" y="350" width="200" height="550"/>
+  </g>
+  <!-- windows -->
+  <g fill="#FFD23F" opacity="0.85">
+    <rect x="158" y="400" width="16" height="24"/><rect x="190" y="400" width="16" height="24"/>
+    <rect x="158" y="448" width="16" height="24"/><rect x="190" y="448" width="16" height="24"/>
+    <rect x="370" y="420" width="18" height="26"/><rect x="410" y="420" width="18" height="26"/>
+    <rect x="370" y="470" width="18" height="26"/><rect x="410" y="470" width="18" height="26"/>
+    <rect x="1030" y="440" width="16" height="24"/><rect x="1064" y="440" width="16" height="24"/>
+    <rect x="1030" y="490" width="16" height="24"/><rect x="1064" y="490" width="16" height="24"/>
+    <rect x="1300" y="470" width="18" height="26"/><rect x="1340" y="470" width="18" height="26"/>
+    <rect x="1430" y="400" width="20" height="28"/><rect x="1474" y="400" width="20" height="28"/>
+    <rect x="1430" y="456" width="20" height="28"/><rect x="1474" y="456" width="20" height="28"/>
+  </g>
+  <g fill="#65D4FF" opacity="0.8">
+    <rect x="510" y="580" width="16" height="24"/><rect x="546" y="580" width="16" height="24"/>
+    <rect x="1030" y="540" width="16" height="24"/><rect x="1150" y="560" width="18" height="26"/>
+    <rect x="1380" y="510" width="18" height="26"/>
+  </g>
+
+  <!-- Wet street -->
+  <rect x="0" y="760" width="1600" height="140" fill="#0D0713"/>
+  <g opacity="0.5">
+    <rect x="1160" y="790" width="380" height="10" fill="#FF5C45"/>
+    <rect x="1180" y="820" width="300" height="8" fill="#FFD23F"/>
+    <rect x="1140" y="850" width="420" height="10" fill="#65D4FF"/>
+  </g>
+
+  <!-- Getaway car -->
+  <g transform="translate(1210 640)">
+    <path d="M0 90 Q30 40 120 34 L200 34 Q260 40 310 78 L400 92 Q420 100 420 126 L0 126 Z" fill="#0F1D2E" stroke="#65D4FF" stroke-width="6"/>
+    <path d="M120 42 L182 42 L182 86 L70 86 Z" fill="#65D4FF" opacity="0.75"/>
+    <path d="M200 42 L246 44 L300 84 L200 86 Z" fill="#65D4FF" opacity="0.55"/>
+    <circle cx="86" cy="128" r="38" fill="#0D0713" stroke="#F5F0E4" stroke-width="8"/>
+    <circle cx="86" cy="128" r="14" fill="#F5F0E4"/>
+    <circle cx="326" cy="128" r="38" fill="#0D0713" stroke="#F5F0E4" stroke-width="8"/>
+    <circle cx="326" cy="128" r="14" fill="#F5F0E4"/>
+    <rect x="-12" y="94" width="24" height="22" rx="6" fill="#FF5C45"/>
+  </g>
+
+  <!-- Running robber -->
+  <g transform="translate(640 300)">
+    <!-- legs -->
+    <path d="M60 330 L10 500 L70 520 L120 360 Z" fill="#14202E"/>
+    <path d="M150 340 L240 470 L190 520 L110 390 Z" fill="#14202E"/>
+    <path d="M10 500 L70 520 L60 570 L-20 550 Z" fill="#F5F0E4"/>
+    <path d="M240 470 L190 520 L235 555 L285 510 Z" fill="#F5F0E4"/>
+    <!-- coat body -->
+    <path d="M40 160 Q110 100 200 160 L240 370 Q140 420 30 360 Z" fill="#FFD23F" stroke="#1B0F12" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M120 140 L120 390" stroke="#1B0F12" stroke-width="8"/>
+    <circle cx="120" cy="200" r="10" fill="#1B0F12"/>
+    <circle cx="120" cy="250" r="10" fill="#1B0F12"/>
+    <circle cx="120" cy="300" r="10" fill="#1B0F12"/>
+    <!-- arm with duffel -->
+    <path d="M190 180 Q260 230 310 210" fill="none" stroke="#FFD23F" stroke-width="48" stroke-linecap="round"/>
+    <path d="M190 180 Q260 230 310 210" fill="none" stroke="#1B0F12" stroke-width="8" stroke-linecap="round" transform="translate(0 30)"/>
+    <!-- duffel bag -->
+    <g transform="rotate(-14 360 200)">
+      <rect x="280" y="160" width="180" height="110" rx="50" fill="#1F6B4F" stroke="#1B0F12" stroke-width="10"/>
+      <path d="M320 165 Q370 100 420 165" fill="none" stroke="#1B0F12" stroke-width="10"/>
+      <rect x="330" y="200" width="80" height="26" rx="13" fill="#D7FF3F"/>
+      <text x="370" y="220" text-anchor="middle" font-family="'Arial Black', Impact, sans-serif" font-size="20" fill="#1B0F12">$</text>
+    </g>
+    <!-- other arm -->
+    <path d="M50 185 Q0 250 -30 230" fill="none" stroke="#FFD23F" stroke-width="44" stroke-linecap="round"/>
+    <!-- head + hood -->
+    <circle cx="130" cy="80" r="76" fill="#FFD23F" stroke="#1B0F12" stroke-width="10"/>
+    <ellipse cx="135" cy="92" rx="52" ry="60" fill="#F7F3EA" stroke="#1B0F12" stroke-width="8"/>
+    <ellipse cx="116" cy="82" rx="11" ry="16" fill="#1B0F12"/>
+    <ellipse cx="156" cy="82" rx="11" ry="16" fill="#1B0F12"/>
+    <path d="M120 120 Q136 128 152 120" stroke="#1B0F12" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- Ground shadow -->
+  <ellipse cx="770" cy="835" rx="190" ry="24" fill="#000000" opacity="0.45"/>
+
+  <!-- Headline -->
+  <text x="74" y="176" font-family="'Arial Black', Impact, sans-serif" font-size="150" fill="#FF5C45" letter-spacing="-3">FIRST</text>
+  <text x="64" y="166" font-family="'Arial Black', Impact, sans-serif" font-size="150" fill="#FFF8EC" letter-spacing="-3">FIRST</text>
+  <text x="64" y="296" font-family="'Arial Black', Impact, sans-serif" font-size="150" fill="#FFD23F" letter-spacing="-3">WIPE</text>
+
+  <g transform="rotate(-4 300 798)">
+    <rect x="64" y="690" width="560" height="76" rx="38" fill="#FFF8EC" stroke="#1B0F12" stroke-width="8"/>
+    <text x="104" y="739" font-family="'Courier New', monospace" font-weight="700" font-size="30" fill="#1B0F12" letter-spacing="2">SCOUT · ROB · EXTRACT</text>
+  </g>
+
+  <text x="1530" y="70" text-anchor="end" font-family="'Courier New', monospace" font-weight="700" font-size="28" fill="#FFF8EC" letter-spacing="3">RESPAWN WEEKLY · FIRST WIPE</text>
+</svg>

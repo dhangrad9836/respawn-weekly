@@ -1,0 +1,112 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { getCollection } from 'astro:content';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, getGame, url } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description = SITE.description,
+  image = '/images/covers/poe2-beginner.webp',
+  type = 'website',
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`;
+const siteOrigin = Astro.site ?? new URL('https://respawn-weekly.github.io');
+const canonical = new URL(Astro.url.pathname, siteOrigin).href;
+const ogImage = new URL(url(image), siteOrigin).href;
+
+const posts = (await getCollection('articles'))
+  .filter((entry) => !entry.data.title.startsWith('DRAFT:'))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+
+const searchIndex = posts.map((entry) => {
+  const game = getGame(entry.data.game);
+  return {
+    title: entry.data.title,
+    href: url(`/guides/${entry.id}/`),
+    game: game?.name ?? entry.data.game,
+    category: entry.data.category,
+    tags: entry.data.tags,
+    excerpt: entry.data.excerpt,
+  };
+});
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <meta name="theme-color" content="#0b0d10" />
+    <meta name="generator" content={Astro.generator} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href={url('/rss.xml')} />
+    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="preload" as="image" href={url(image)} fetchpriority="high" />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header searchIndex={searchIndex} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+    <script>
+      // Reading progress bar for article pages.
+      const bar = document.getElementById('reading-progress');
+      if (bar) {
+        const update = () => {
+          const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+          const progress = scrollable > 0 ? Math.min(1, window.scrollY / scrollable) : 0;
+          bar.style.transform = `scaleX(${progress})`;
+          bar.classList.toggle('is-visible', window.scrollY > 200);
+        };
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+      }
+    </script>
+  </body>
+</html>

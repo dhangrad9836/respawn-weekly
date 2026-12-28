@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Cute white cartoon cat tapping a keyboard">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD3E4"/>
+      <stop offset="0.55" stop-color="#FFE9F0"/>
+      <stop offset="1" stop-color="#FFC44D"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.8" fill="#2A1722" opacity="0.12"/>
+    </pattern>
+    <pattern id="keys" width="62" height="62" patternUnits="userSpaceOnUse">
+      <rect x="4" y="4" width="54" height="54" rx="10" fill="#F5F0E4" stroke="#2A1722" stroke-width="4"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#dots)"/>
+
+  <!-- Big shapes -->
+  <circle cx="1350" cy="180" r="240" fill="#FF9EC4" opacity="0.8"/>
+  <circle cx="1350" cy="180" r="240" fill="none" stroke="#2A1722" stroke-width="12" stroke-dasharray="12 24"/>
+  <circle cx="140" cy="210" r="130" fill="#FFE066"/>
+
+  <!-- Floating hearts/stars -->
+  <g fill="#FF5C7A">
+    <path d="M1170 120 Q1170 85 1205 85 Q1240 85 1240 120 Q1240 165 1205 190 Q1170 165 1170 120 Z" transform="rotate(-12 1205 140)"/>
+    <path d="M760 140 Q760 115 785 115 Q810 115 810 140 Q810 172 785 190 Q760 172 760 140 Z" transform="rotate(14 785 152)" fill="#B596FF"/>
+  </g>
+  <g fill="#2A1722">
+    <path d="M220 120 L238 165 L285 170 L248 200 L260 245 L220 220 L180 245 L192 200 L155 170 L202 165 Z"/>
+    <path d="M1460 400 L1474 434 L1510 438 L1482 460 L1491 494 L1460 475 L1429 494 L1438 460 L1410 438 L1446 434 Z" fill="#FFE066"/>
+  </g>
+
+  <!-- Taskbar / keyboard -->
+  <rect x="0" y="700" width="1600" height="200" fill="#2A1722"/>
+  <rect x="120" y="724" width="1360" height="150" rx="24" fill="url(#keys)"/>
+  <!-- accent keys -->
+  <rect x="106" y="716" width="74" height="70" rx="14" fill="#FF5C7A" stroke="#2A1722" stroke-width="5"/>
+  <rect x="1220" y="808" width="250" height="70" rx="14" fill="#D7FF3F" stroke="#2A1722" stroke-width="5"/>
+
+  <!-- Cat body -->
+  <g>
+    <path d="M430 690 Q380 520 470 420 Q540 340 640 340 Q720 260 860 260 Q1000 260 1080 340 Q1190 360 1240 480 Q1270 590 1210 690 Z" fill="#FFFDF8" stroke="#2A1722" stroke-width="18" stroke-linejoin="round"/>
+    <!-- ears -->
+    <path d="M600 360 L570 170 L760 290 Z" fill="#FFFDF8" stroke="#2A1722" stroke-width="18" stroke-linejoin="round"/>
+    <path d="M1120 360 L1150 170 L960 290 Z" fill="#FFFDF8" stroke="#2A1722" stroke-width="18" stroke-linejoin="round"/>
+    <path d="M608 326 L592 228 L690 292 Z" fill="#FFB7CE"/>
+    <path d="M1112 326 L1128 228 L1030 292 Z" fill="#FFB7CE"/>
+    <!-- face -->
+    <ellipse cx="760" cy="470" rx="28" ry="38" fill="#2A1722"/>
+    <ellipse cx="1030" cy="470" rx="28" ry="38" fill="#2A1722"/>
+    <circle cx="770" cy="456" r="9" fill="#FFFFFF"/>
+    <circle cx="1040" cy="456" r="9" fill="#FFFFFF"/>
+    <path d="M878 520 L908 520 L893 542 Z" fill="#FF5C7A" stroke="#2A1722" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M893 542 Q870 584 838 564 M893 542 Q916 584 948 564" fill="none" stroke="#2A1722" stroke-width="9" stroke-linecap="round"/>
+    <!-- whiskers -->
+    <g stroke="#2A1722" stroke-width="8" stroke-linecap="round">
+      <path d="M660 530 L540 512 M660 560 L544 574"/>
+      <path d="M1140 530 L1260 512 M1140 560 L1256 574"/>
+    </g>
+    <!-- cheeks -->
+    <ellipse cx="700" cy="552" rx="42" ry="22" fill="#FFB7CE" opacity="0.85"/>
+    <ellipse cx="1090" cy="552" rx="42" ry="22" fill="#FFB7CE" opacity="0.85"/>
+    <!-- paws -->
+    <g fill="#FFFDF8" stroke="#2A1722" stroke-width="16" stroke-linejoin="round">
+      <path d="M560 690 Q520 590 600 560 Q660 540 690 610 L720 700 Z"/>
+      <path d="M1230 690 Q1270 590 1190 560 Q1130 540 1100 610 L1070 700 Z"/>
+    </g>
+    <g stroke="#2A1722" stroke-width="7" stroke-linecap="round">
+      <path d="M586 624 L594 668 M616 604 L626 658"/>
+      <path d="M1204 624 L1196 668 M1174 604 L1164 658"/>
+    </g>
+  </g>
+
+  <!-- Chest icon -->
+  <g transform="translate(1340 480) rotate(8)">
+    <rect x="0" y="30" width="140" height="100" rx="16" fill="#FF5C45" stroke="#2A1722" stroke-width="10"/>
+    <path d="M0 62 Q70 -10 140 62 Z" fill="#FF9EC4" stroke="#2A1722" stroke-width="10" stroke-linejoin="round"/>
+    <rect x="56" y="54" width="28" height="38" rx="8" fill="#FFE066" stroke="#2A1722" stroke-width="7"/>
+  </g>
+
+  <!-- Headline -->
+  <text x="72" y="206" font-family="'Arial Black', Impact, sans-serif" font-size="138" fill="#FF5C7A" letter-spacing="-4">HELLO,</text>
+  <text x="64" y="196" font-family="'Arial Black', Impact, sans-serif" font-size="138" fill="#2A1722" letter-spacing="-4">HELLO,</text>
+  <text x="72" y="346" font-family="'Arial Black', Impact, sans-serif" font-size="138" fill="#FFFDF8" letter-spacing="-4">BONGO</text>
+  <text x="64" y="336" font-family="'Arial Black', Impact, sans-serif" font-size="138" fill="#2A1722" letter-spacing="-4">BONGO</text>
+
+  <g transform="rotate(-4 240 640)">
+    <rect x="56" y="590" width="300" height="70" rx="35" fill="#2A1722"/>
+    <text x="92" y="635" font-family="'Courier New', monospace" font-weight="700" font-size="28" fill="#FFE066" letter-spacing="2">FREE TO PLAY</text>
+  </g>
+
+  <text x="1530" y="62" text-anchor="end" font-family="'Courier New', monospace" font-weight="700" font-size="28" fill="#2A1722" letter-spacing="3">RESPAWN WEEKLY · DESK PET</text>
+</svg>

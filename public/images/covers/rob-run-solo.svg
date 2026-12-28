@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Desert heist scene at dusk with pickup truck and safe">
+  <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B1030"/>
+      <stop offset="0.42" stop-color="#6B1D45"/>
+      <stop offset="0.72" stop-color="#F26B3A"/>
+      <stop offset="1" stop-color="#FFC44D"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.4" fill="#FFF3E0" opacity="0.14"/>
+    </pattern>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0 H0 V60" fill="none" stroke="#1B0F12" stroke-width="2" opacity="0.12"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#dusk)"/>
+  <rect width="1600" height="900" fill="url(#dots)"/>
+
+  <!-- Stars -->
+  <g fill="#FFF3E0">
+    <circle cx="180" cy="90" r="4"/><circle cx="430" cy="60" r="3"/><circle cx="700" cy="110" r="4"/>
+    <circle cx="980" cy="70" r="3"/><circle cx="1300" cy="120" r="4"/><circle cx="1490" cy="60" r="3"/>
+    <circle cx="300" cy="180" r="2.5"/><circle cx="1180" cy="50" r="2.5"/>
+  </g>
+
+  <!-- Sun -->
+  <circle cx="1140" cy="480" r="230" fill="#FFE066" opacity="0.95"/>
+  <g fill="#F26B3A" opacity="0.35">
+    <rect x="880" y="480" width="520" height="18"/>
+    <rect x="880" y="526" width="520" height="26"/>
+    <rect x="880" y="588" width="520" height="34"/>
+  </g>
+
+  <!-- Distant mesas -->
+  <path d="M0 610 L130 610 L160 560 L360 560 L390 610 L600 610 L640 540 L900 540 L930 610 L1100 610 L1140 570 L1340 570 L1370 610 L1600 610 L1600 900 L0 900 Z" fill="#3E1638"/>
+  <!-- Dunes -->
+  <path d="M0 700 Q300 620 620 700 T1250 690 T1600 720 L1600 900 L0 900 Z" fill="#5C1E3F"/>
+  <path d="M0 780 Q380 690 760 770 T1600 790 L1600 900 L0 900 Z" fill="#2B1028"/>
+
+  <!-- Road -->
+  <path d="M720 900 Q860 790 1020 760 Q1230 730 1430 760 L1470 800 Q1250 770 1060 800 Q900 830 860 900 Z" fill="#1B0F1C"/>
+  <path d="M790 900 Q900 820 1040 790 Q1220 764 1420 780" fill="none" stroke="#FFC44D" stroke-width="8" stroke-dasharray="34 30" opacity="0.9"/>
+
+  <!-- Pickup truck -->
+  <g transform="translate(900 640)">
+    <path d="M0 100 L20 58 L150 50 L200 8 L340 8 L400 54 L480 62 Q508 68 510 100 L510 132 L0 132 Z" fill="#1F6B4F" stroke="#1B0F12" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M214 24 L322 24 L362 56 L214 56 Z" fill="#FFE066" stroke="#1B0F12" stroke-width="8"/>
+    <path d="M206 24 L206 56 L168 56 L188 26 Z" fill="#FFE066" stroke="#1B0F12" stroke-width="8"/>
+    <rect x="18" y="64" width="118" height="28" rx="8" fill="#FF5C45"/>
+    <circle cx="112" cy="134" r="40" fill="#12081A" stroke="#FFF3E0" stroke-width="9"/>
+    <circle cx="112" cy="134" r="14" fill="#FFF3E0"/>
+    <circle cx="404" cy="134" r="40" fill="#12081A" stroke="#FFF3E0" stroke-width="9"/>
+    <circle cx="404" cy="134" r="14" fill="#FFF3E0"/>
+    <rect x="496" y="92" width="26" height="22" rx="8" fill="#FFE066"/>
+  </g>
+
+  <!-- Safe -->
+  <g transform="translate(220 610)">
+    <rect x="0" y="0" width="200" height="200" rx="24" fill="#2E3140" stroke="#1B0F12" stroke-width="10"/>
+    <rect x="26" y="26" width="148" height="148" rx="14" fill="#3E4254" stroke="#1B0F12" stroke-width="8"/>
+    <circle cx="128" cy="100" r="36" fill="#FFC44D" stroke="#1B0F12" stroke-width="8"/>
+    <circle cx="128" cy="100" r="14" fill="#1B0F12"/>
+    <rect x="48" y="84" width="28" height="32" rx="6" fill="#FFC44D"/>
+    <circle cx="60" cy="190" r="10" fill="#FFC44D"/>
+    <circle cx="140" cy="190" r="10" fill="#FFC44D"/>
+  </g>
+
+  <!-- Cash bags -->
+  <g transform="translate(470 730)">
+    <path d="M40 60 Q60 0 100 20 Q140 0 160 60 L190 130 Q100 160 10 130 Z" fill="#FFF3E0" stroke="#1B0F12" stroke-width="9"/>
+    <path d="M82 22 Q100 -10 118 22" fill="none" stroke="#1B0F12" stroke-width="9"/>
+    <text x="100" y="116" text-anchor="middle" font-family="'Arial Black', Impact, sans-serif" font-size="58" fill="#1F6B4F">$</text>
+  </g>
+
+  <!-- Map pin -->
+  <g transform="translate(1400 300)">
+    <path d="M0 150 Q-110 20 -110 -50 A110 110 0 1 1 110 -50 Q110 20 0 150 Z" fill="#FF5C45" stroke="#1B0F12" stroke-width="12"/>
+    <circle cx="0" cy="-50" r="42" fill="#FFF3E0" stroke="#1B0F12" stroke-width="10"/>
+    <circle cx="0" cy="-50" r="14" fill="#1B0F12"/>
+  </g>
+
+  <!-- Headline -->
+  <text x="70" y="310" font-family="'Arial Black', Impact, sans-serif" font-size="210" fill="#1B0F12" letter-spacing="-6" opacity="0.35">GO SOLO</text>
+  <text x="60" y="296" font-family="'Arial Black', Impact, sans-serif" font-size="210" fill="#FFF3E0" letter-spacing="-6">GO SOLO</text>
+
+  <g transform="rotate(2 440 440)">
+    <rect x="64" y="360" width="770" height="92" rx="14" fill="#D7FF3F" stroke="#1B0F12" stroke-width="9"/>
+    <text x="100" y="420" font-family="'Courier New', monospace" font-weight="700" font-size="42" fill="#1B0F12" letter-spacing="3">ONE BAG. ONE EXIT. EVERY TRIP.</text>
+  </g>
+
+  <text x="1530" y="68" text-anchor="end" font-family="'Courier New', monospace" font-weight="700" font-size="28" fill="#FFF3E0" letter-spacing="3">RESPAWN WEEKLY · SOLO PLAY</text>
+</svg>
